@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gacha Điểm Số – Quay trúng 10 hay bị Mẹ đấm?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ffd166;--pink:#ff4d8d;--cyan:#4dd8ff;--green:#34d399;--red:#ff5d5d;
+  --card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--muted:rgba(255,255,255,.65);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  font-family:'Nunito',system-ui,sans-serif;color:#fff;min-height:100vh;overflow-x:hidden;
+  background:
+    radial-gradient(1100px 650px at 12% -10%,#6d28d9 0,transparent 60%),
+    radial-gradient(900px 600px at 105% 8%,#be185d 0,transparent 55%),
+    radial-gradient(900px 700px at 50% 120%,#0e7490 0,transparent 60%),
+    #140b34;
+  background-attachment:fixed;
+}
+h1,h2,h3,.num{font-family:'Baloo 2','Nunito',sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+#bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+#bg span{position:absolute;opacity:.12;animation:floaty linear infinite}
+@keyframes floaty{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(360deg)}}
+
+#app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+#app.hide{display:none}
+header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.brand h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1;letter-spacing:.5px;
+  background:linear-gradient(90deg,var(--gold),var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.stats{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.pill .num{font-size:1.25rem;font-weight:800}
+.pill small{color:var(--muted);font-weight:700}
+.crackBox{display:flex;flex-direction:column;gap:5px;padding:8px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
+.crackBox small{color:var(--muted);font-weight:700;font-size:.75rem}
+#crackMeter{display:flex;gap:4px}
+#crackMeter span{width:14px;height:18px;border-radius:3px;background:rgba(255,255,255,.14);transition:.3s}
+#crackMeter span.on{background:linear-gradient(#ff8a8a,#ff3b3b);box-shadow:0 0 10px #ff3b3b99;transform:skewX(-12deg)}
+.iconBtn{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);font-size:1.1rem}
+
+main{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;backdrop-filter:blur(10px);box-shadow:0 10px 40px #0004}
+.card h2{margin:0 0 12px;font-size:1.25rem}
+
+/* Scoreboard */
+#board{position:relative;border-radius:20px;padding:16px 10px 14px;text-align:center;
+  background:linear-gradient(160deg,#1e1456,#2d1b69);border:2px solid #7c5cff66;overflow:hidden;transition:.3s}
+#board::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 5px);pointer-events:none}
+#board.spinning{box-shadow:0 0 40px #7c5cffaa inset,0 0 30px #7c5cff77}
+#board.gold{border-color:var(--gold);box-shadow:0 0 50px #ffd16688 inset,0 0 40px #ffd16688}
+#board.bad{border-color:#ff5d5d;box-shadow:0 0 40px #ff5d5d55 inset}
+#sbSub{font-weight:800;color:var(--cyan);letter-spacing:1px;text-transform:uppercase;font-size:.9rem}
+#score{font-family:'Baloo 2';font-weight:800;font-size:clamp(4.5rem,15vw,7.5rem);line-height:1.05;text-shadow:0 0 30px #fff5}
+#score.pop{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+#grade{min-height:1.6em;font-weight:800;font-size:1.1rem;color:var(--gold)}
+.rollRow{display:flex;gap:12px;align-items:center;justify-content:center;margin:14px 0 4px;flex-wrap:wrap}
+#rollBtn{position:relative;overflow:hidden;border:0;padding:14px 38px;border-radius:999px;font-family:'Baloo 2';font-weight:800;font-size:1.5rem;color:#2b1700;
+  background:linear-gradient(180deg,#ffe08a,#ffb703);box-shadow:0 6px 0 #b45309,0 12px 28px #ffb70355;transition:.1s}
+#rollBtn:hover:not(:disabled){transform:translateY(-2px)}
+#rollBtn:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 #b45309}
+#rollBtn:disabled{filter:grayscale(.7) brightness(.7);cursor:not-allowed}
+#rollBtn::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(90deg,transparent,#fff9,transparent);transform:skewX(-20deg);animation:shine 2.4s infinite}
+@keyframes shine{to{left:130%}}
+.hint{color:var(--muted);font-size:.9rem}
+
+.subjGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;margin-top:10px}
+.subj{position:relative;padding:9px 6px;border-radius:14px;border:1px solid var(--line);background:#ffffff0d;text-align:center;font-weight:700;font-size:.88rem;transition:.15s}
+.subj:hover{background:#ffffff1c}
+.subj.sel{border-color:var(--gold);background:#ffd16622;box-shadow:0 0 0 2px #ffd16655}
+.subj .ic{display:block;font-size:1.35rem}
+.subj .bst{position:absolute;top:3px;right:5px;font-size:.68rem;color:var(--gold);font-weight:800}
+
+.odds{margin-top:14px;display:grid;gap:7px}
+.odd{display:grid;grid-template-columns:48px 1fr 62px;gap:10px;align-items:center;font-size:.86rem;font-weight:700}
+.bar{height:9px;border-radius:9px;background:#ffffff1a;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--cyan),var(--green));transition:width .5s}
+.odd:nth-child(2) .bar i{background:linear-gradient(90deg,var(--gold),#fb923c)}
+.odd:nth-child(3) .bar i{background:linear-gradient(90deg,var(--pink),#ff3b3b)}
+.odd b{text-align:right}
+
+/* tabs */
+.tabs{display:flex;gap:6px;margin-bottom:14px;background:#0003;padding:5px;border-radius:14px}
+.tab{flex:1;padding:9px 6px;border:0;border-radius:10px;background:transparent;font-weight:800;opacity:.7}
+.tab.on{background:linear-gradient(135deg,#7c5cff,#c026d3);opacity:1;box-shadow:0 4px 14px #7c5cff66}
+.panel{display:none}.panel.on{display:block}
+
+.lvlRow{display:flex;gap:8px;margin:10px 0}
+.lvl{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:#ffffff0d;font-weight:800;font-size:.9rem}
+.lvl small{display:block;color:var(--gold);font-weight:800}
+.lvl.on{border-color:var(--cyan);background:#4dd8ff22}
+select{width:100%;padding:10px;border-radius:12px;background:#1b1245;color:#fff;border:1px solid var(--line);font:inherit;font-weight:700}
+.primary{width:100%;padding:12px;border-radius:14px;border:0;font-weight:800;font-size:1rem;background:linear-gradient(135deg,#06b6d4,#3b82f6);box-shadow:0 5px 0 #1e3a8a}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 #1e3a8a}
+#qBox{margin-top:14px;min-height:80px}
+.qTag{display:inline-block;padding:3px 10px;border-radius:999px;background:#ffffff1a;font-size:.8rem;font-weight:800;margin-bottom:8px}
+.qText{font-size:1.1rem;font-weight:700;line-height:1.45;margin:4px 0 12px}
+.opt{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:12px;border:1px solid var(--line);background:#ffffff10;font-weight:700;transition:.12s}
+.opt:hover:not(:disabled){background:#ffffff22;transform:translateX(3px)}
+.opt.ok{background:#10b98133;border-color:var(--green)}
+.opt.no{background:#ef444433;border-color:var(--red)}
+.opt:disabled{cursor:default}
+.res{margin-top:6px;font-weight:800}
+.res.good{color:var(--green)}.res.bad{color:#ff8a8a}
+
+.shopItem{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;background:#ffffff0d;border:1px solid var(--line);margin-bottom:10px}
+.shopItem .ic{font-size:1.8rem}
+.shopItem .tx{flex:1}
+.shopItem .tx b{display:block}
+.shopItem .tx small{color:var(--muted)}
+.buy{padding:9px 14px;border:0;border-radius:12px;font-weight:800;background:linear-gradient(180deg,#ffe08a,#ffb703);color:#2b1700;white-space:nowrap}
+.buy:disabled{filter:grayscale(1) brightness(.6);cursor:not-allowed}
+
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th,td{padding:7px 6px;text-align:center;border-bottom:1px solid #ffffff14}
+th{color:var(--muted);font-size:.78rem;text-transform:uppercase}
+td:first-child,th:first-child{text-align:left}
+.s-hi{color:var(--gold);font-weight:800}.s-lo{color:#ff8a8a;font-weight:800}.s-md{color:var(--cyan);font-weight:800}
+.avg{margin-top:10px;display:flex;justify-content:space-between;font-weight:800;padding:10px 12px;border-radius:12px;background:#0003}
+
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,40px);opacity:0;background:#000c;border:1px solid var(--line);padding:11px 20px;border-radius:999px;font-weight:800;z-index:9700;transition:.3s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.fly{position:fixed;z-index:9700;font-family:'Baloo 2';font-weight:800;font-size:1.5rem;color:var(--gold);pointer-events:none;text-shadow:0 2px 8px #000;animation:fly 1s forwards}
+@keyframes fly{to{transform:translateY(-60px);opacity:0}}
+
+/* Mom */
+#mom{position:fixed;left:0;bottom:0;width:min(250px,44vw);z-index:9500;transform:translateX(-115%);transition:transform .35s cubic-bezier(.2,1.2,.4,1);pointer-events:none;filter:drop-shadow(0 10px 20px #000a)}
+#mom.show{transform:translateX(0)}
+#mom svg{display:block;width:100%;height:auto}
+#momBubble{position:absolute;left:46%;bottom:86%;width:max-content;max-width:min(300px,64vw);background:#fff;color:#1b1b1b;font-weight:800;padding:11px 16px;border-radius:18px;font-size:1.05rem;line-height:1.35;box-shadow:0 6px 20px #0006}
+#momBubble::after{content:"";position:absolute;left:18px;bottom:-12px;border:8px solid transparent;border-top:14px solid #fff;border-bottom:0}
+.fist{position:fixed;font-size:64px;line-height:1;z-index:9600;pointer-events:none;transform:translate(-50%,-50%)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9400}
+#flash.on{animation:flash .35s}
+@keyframes flash{0%{opacity:.85}100%{opacity:0}}
+.shake{animation:shake .6s}
+@keyframes shake{
+  0%,100%{transform:translate(0,0)}
+  10%{transform:translate(-16px,9px) rotate(-.7deg)}
+  25%{transform:translate(14px,-11px) rotate(.7deg)}
+  40%{transform:translate(-11px,-7px) rotate(-.4deg)}
+  60%{transform:translate(9px,8px) rotate(.4deg)}
+  80%{transform:translate(-5px,3px)}
+}
+#cracks{position:fixed;inset:0;z-index:9000;pointer-events:none}
+
+/* Lottery scene */
+#lotto{position:fixed;inset:0;z-index:8000;display:none;background:#0a0620}
+#lotto.on{display:block}
+#lotto canvas{position:absolute;inset:0;width:100%;height:100%}
+.lotTitle{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:min(680px,92vw);text-align:center;padding:12px 18px;border-radius:18px;background:#000a;border:1px solid var(--line)}
+.lotTitle h2{margin:0 0 4px;font-size:clamp(1.2rem,3.4vw,1.8rem);color:var(--gold)}
+.lotTitle p{margin:0;color:#ddd;font-size:.95rem}
+.lotBottom{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px 14px;border-radius:18px;background:#000b;border:1px solid var(--line);width:max-content;max-width:94vw}
+.lotBottom b{font-family:'Baloo 2';font-size:1.1rem}
+.lotBottom button{padding:10px 16px;border-radius:12px;border:0;font-weight:800}
+.btnSell{background:linear-gradient(180deg,#ffe08a,#ffb703);color:#2b1700}
+.btnReset{background:linear-gradient(135deg,#7c5cff,#c026d3)}
+
+footer{margin-top:22px;text-align:center;color:var(--muted);font-size:.82rem}
+footer button{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.82rem}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<canvas id="cracks"></canvas>
+<div id="flash"></div>
+<div id="mom"><div id="momBubble"></div><div id="momSvg"></div></div>
+<div id="toast"></div>
+
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <h1>🎰 GACHA ĐIỂM SỐ</h1>
+      <p>Làm bài kiếm xu → mua lượt quay → cầu trời trúng điểm cao. Coi chừng Mẹ!</p>
+    </div>
+    <div class="stats">
+      <div class="pill" id="coinPill">🪙 <span class="num" id="coins">0</span><small>xu</small></div>
+      <div class="pill">🎟️ <span class="num" id="spins">0</span><small>lượt</small></div>
+      <div class="pill">🍀 <span class="num" id="luck">0</span><small>may mắn</small></div>
+      <div class="crackBox"><small>💥 ĐỘ VỠ MÀN HÌNH</small><div id="crackMeter"></div></div>
+      <button class="iconBtn" id="muteBtn" title="Bật/tắt âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>🎲 Máy quay điểm</h2>
+      <div id="board">
+        <div id="sbSub">Chọn môn rồi bấm QUAY</div>
+        <div id="score">?</div>
+        <div id="grade">&nbsp;</div>
+      </div>
+      <div class="rollRow">
+        <button id="rollBtn">QUAY! (1 lượt)</button>
+      </div>
+      <div class="hint" style="text-align:center">Dưới 8 điểm → Mẹ đấm vỡ màn hình. Vỡ đủ là hết quay!</div>
+
+      <div class="subjGrid" id="subjGrid"></div>
+
+      <h2 style="margin-top:18px;font-size:1.05rem">📊 Tỉ lệ quay hiện tại</h2>
+      <div class="odds">
+        <div class="odd"><span>≥ 5đ</span><div class="bar"><i id="o5"></i></div><b id="o5t"></b></div>
+        <div class="odd"><span>≥ 8đ</span><div class="bar"><i id="o8"></i></div><b id="o8t"></b></div>
+        <div class="odd"><span>≥ 9đ</span><div class="bar"><i id="o9"></i></div><b id="o9t"></b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="tabs">
+        <button class="tab on" data-p="pQuiz">📝 Làm bài</button>
+        <button class="tab" data-p="pShop">🛒 Cửa hàng</button>
+        <button class="tab" data-p="pBook">📒 Sổ điểm</button>
+      </div>
+
+      <div class="panel on" id="pQuiz">
+        <select id="qSub"></select>
+        <div class="lvlRow" id="lvlRow">
+          <button class="lvl on" data-l="1">Dễ<small>+6 🪙</small></button>
+          <button class="lvl" data-l="2">Trung bình<small>+15 🪙</small></button>
+          <button class="lvl" data-l="3">Khó<small>+30 🪙</small></button>
+        </div>
+        <button class="primary" id="qGo">Nhận câu hỏi ✨</button>
+        <div id="qBox"><div class="hint">Trả lời đúng để nhận xu. Cấp độ càng cao, xu càng nhiều.</div></div>
+      </div>
+
+      <div class="panel" id="pShop">
+        <div class="shopItem"><div class="ic">🎟️</div><div class="tx"><b>1 lượt quay</b><small>Giá lẻ</small></div><button class="buy" id="buy1">10 🪙</button></div>
+        <div class="shopItem"><div class="ic">🎫</div><div class="tx"><b>Gói 5 lượt quay</b><small>Tiết kiệm 5 xu</small></div><button class="buy" id="buy5">45 🪙</button></div>
+        <div class="shopItem"><div class="ic">🍀</div><div class="tx"><b>Nâng độ may mắn</b><small id="luckInfo"></small></div><button class="buy" id="buyLuck"></button></div>
+        <div class="shopItem"><div class="ic">🩹</div><div class="tx"><b>Dán băng keo màn hình</b><small>Xóa 1 vết nứt gần nhất</small></div><button class="buy" id="buyTape">80 🪙</button></div>
+      </div>
+
+      <div class="panel" id="pBook">
+        <table>
+          <thead><tr><th>Môn</th><th>Gần nhất</th><th>Cao nhất</th><th>Lượt</th></tr></thead>
+          <tbody id="bookBody"></tbody>
+        </table>
+        <div class="avg"><span>Điểm trung bình (lần quay gần nhất)</span><span id="gpa">–</span></div>
+        <div class="avg"><span>Câu trả lời đúng</span><span id="solved">0</span></div>
+      </div>
+    </section>
+  </main>
+  <footer>Chơi cho vui thôi nhé, điểm thật vẫn phải tự học 😄 · <button id="resetAll">Chơi lại từ đầu</button></footer>
+</div>
+
+<!-- Lottery scene -->
+<div id="lotto">
+  <canvas id="lotCv"></canvas>
+  <div class="lotTitle">
+    <h2>💥 Màn hình vỡ nát rồi...</h2>
+    <p>Hết điểm để quay. Số phận đưa bạn đến nghề bán vé số dạo 🎟️</p>
+  </div>
+  <div class="lotBottom">
+    <span>Điểm TB: <b id="lGpa">–</b></span>
+    <span>Lượt quay: <b id="lRolls">0</b></span>
+    <span>Vé đã bán: <b id="lTix">0</b></span>
+    <button class="btnSell" id="sellBtn">🎟️ Mời khách mua vé</button>
+    <button class="btnReset" id="lotReset">🔄 Thay màn hình mới</button>
+  </div>
+</div>
+
+<script>
+/* ============ Tiện ích ============ */
+const $=id=>document.getElementById(id);
+const rnd=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmt=s=>String(s).replace('.',',');
+
+/* ============ Cấu hình ============ */
+const MAX_CRACKS=10, MAX_LUCK=20;
+const REWARD={1:6,2:15,3:30};
+const SPIN_COST=10, PACK_COST=45, TAPE_COST=80;
+const luckCost=l=>Math.round(20*Math.pow(1.22,l));
+const SUBJECTS=[
+  {id:'toan',name:'Toán',icon:'➗'},{id:'ly',name:'Vật lí',icon:'⚛️'},{id:'hoa',name:'Hóa học',icon:'🧪'},
+  {id:'sinh',name:'Sinh học',icon:'🧬'},{id:'van',name:'Ngữ văn',icon:'📖'},{id:'anh',name:'Tiếng Anh',icon:'🔤'},
+  {id:'su',name:'Lịch sử',icon:'🏛️'},{id:'dia',name:'Địa lí',icon:'🌏'},{id:'tin',name:'Tin học',icon:'💻'},
+  {id:'kt',name:'KT & Pháp luật',icon:'⚖️'}
+];
+
+/* ============ Trạng thái ============ */
+const KEY='gacha-diem-so-v1';
+const def=()=>({coins:20,spins:1,luck:0,cracks:[],scores:{},history:[],rolls:0,solved:0,tickets:0});
+function load(){try{const j=JSON.parse(localStorage.getItem(KEY));return j?Object.assign(def(),j):def()}catch(e){return def()}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let muted=false;try{muted=localStorage.getItem('gacha-mute')==='1'}catch(e){}
+let busy=false, rollSub='rand', qLevel=1, cur=null;
+const over=()=>S.cracks.length>=MAX_CRACKS;
+
+/* ============ Âm thanh ============ */
+let AC=null;
+function ac(){if(muted)return null;if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){return null}}if(AC.state==='suspended')AC.resume();return AC}
+function beep(f,d,type='sine',v=.08,delay=0){const a=ac();if(!a)return;const t=a.currentTime+delay,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d)}
+function noise(d,v){const a=ac();if(!a)return;const n=a.sampleRate*d,b=a.createBuffer(1,n,a.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=a.createBufferSource();s.buffer=b;const g=a.createGain();g.gain.value=v;s.connect(g).connect(a.destination);s.start()}
+const sfx={
+  tick:()=>beep(500+Math.random()*500,.04,'square',.03),
+  coin:()=>{beep(880,.08,'triangle',.1);beep(1320,.16,'triangle',.1,.08)},
+  bad:()=>beep(150,.3,'sawtooth',.07),
+  crack:()=>{noise(.45,.55);beep(70,.35,'sine',.35)},
+  win:()=>[523,659,784,1047].forEach((f,i)=>beep(f,.22,'triangle',.1,i*.1)),
+  buy:()=>{beep(660,.07,'square',.05);beep(990,.1,'square',.05,.07)}
+};
+
+/* ============ Ngân hàng câu hỏi ============ */
+const QB=[
+['ly',1,"Đơn vị đo lực trong hệ SI là gì?",["Jun (J)","Niutơn (N)","Oát (W)","Pascal (Pa)"],1],
+['ly',1,"Tốc độ ánh sáng trong chân không xấp xỉ bao nhiêu?",["3×10⁸ m/s","3×10⁶ m/s","3×10⁵ m/s","340 m/s"],0],
+['ly',2,"Công thức định luật Ôm cho đoạn mạch chỉ có điện trở R là:",["I = U·R","I = R/U","I = U/R","I = U + R"],2],
+['ly',2,"Gia tốc rơi tự do ở gần mặt đất xấp xỉ bao nhiêu?",["1,6 m/s²","9,8 m/s²","3,7 m/s²","24 m/s²"],1],
+['ly',3,"Vật 2 kg chuyển động với tốc độ 3 m/s có động năng bằng:",["6 J","9 J","12 J","18 J"],1],
+['ly',3,"Khúc xạ ánh sáng là hiện tượng tia sáng:",["bị đổi hướng khi truyền qua mặt phân cách hai môi trường trong suốt khác nhau","bị phản xạ trở lại hoàn toàn ở mặt phân cách","bị hấp thụ hoàn toàn bởi môi trường","luôn truyền thẳng trong mọi môi trường"],0],
+
+['hoa',1,"Công thức hóa học của nước là:",["CO₂","H₂O","O₂","NaCl"],1],
+['hoa',1,"Kí hiệu hóa học của nguyên tố Natri là:",["N","Na","Ng","Ni"],1],
+['hoa',2,"Khí chiếm tỉ lệ thể tích lớn nhất trong không khí là:",["Oxi","Nitơ","Cacbonic","Argon"],1],
+['hoa',2,"Dung dịch trung tính ở 25°C có pH bằng:",["0","7","10","14"],1],
+['hoa',3,"Ở điều kiện tiêu chuẩn, 11,2 lít khí bất kì có số mol là:",["0,25 mol","0,5 mol","1 mol","2 mol"],1],
+['hoa',3,"Khối lượng mol của CaCO₃ (Ca=40, C=12, O=16) là:",["84 g/mol","100 g/mol","56 g/mol","136 g/mol"],1],
+
+['sinh',1,"Cơ quan nào bơm máu đi khắp cơ thể?",["Phổi","Gan","Tim","Thận"],2],
+['sinh',1,"Quang hợp ở thực vật diễn ra chủ yếu ở bào quan nào?",["Ti thể","Lục lạp","Nhân","Ribôxôm"],1],
+['sinh',2,"Đơn vị cấu tạo và chức năng cơ bản của sự sống là:",["Mô","Cơ quan","Tế bào","Hệ cơ quan"],2],
+['sinh',2,"Phân tử mang thông tin di truyền ở đa số sinh vật là:",["ADN","Prôtêin","Lipit","Glucôzơ"],0],
+['sinh',3,"Bộ nhiễm sắc thể lưỡng bội (2n) của người có bao nhiêu NST?",["23","44","46","48"],2],
+['sinh',3,"Quá trình tổng hợp prôtêin diễn ra tại bào quan nào?",["Ribôxôm","Ti thể","Bộ máy Gôngi","Lizôxôm"],0],
+
+['van',1,"Tác giả của ‘Truyện Kiều’ là:",["Nguyễn Trãi","Nguyễn Du","Hồ Xuân Hương","Nguyễn Đình Chiểu"],1],
+['van',1,"Bài thơ ‘Quê hương’ (Làng tôi ở vốn làm nghề chài lưới) là của:",["Tế Hanh","Giang Nam","Huy Cận","Xuân Diệu"],0],
+['van',2,"‘Lão Hạc’ là tác phẩm của nhà văn:",["Ngô Tất Tố","Nam Cao","Nguyên Hồng","Vũ Trọng Phụng"],1],
+['van',2,"‘Chí Phèo’ (Nam Cao) thuộc thể loại:",["Tiểu thuyết","Truyện ngắn","Kí","Thơ"],1],
+['van',3,"‘Vợ chồng A Phủ’ là tác phẩm của:",["Kim Lân","Tô Hoài","Nguyễn Tuân","Nguyễn Khải"],1],
+['van',3,"‘Người lái đò Sông Đà’ là tùy bút của:",["Nguyễn Tuân","Nguyễn Huy Tưởng","Thạch Lam","Nguyễn Minh Châu"],0],
+
+['anh',1,"‘Apple’ có nghĩa là gì?",["Quả cam","Quả táo","Quả chuối","Quả nho"],1],
+['anh',1,"She ___ a student.",["am","is","are","be"],1],
+['anh',2,"Quá khứ đơn của động từ ‘go’ là:",["goed","gone","went","going"],2],
+['anh',2,"I have lived here ___ 2010.",["for","since","in","from"],1],
+['anh',3,"If I ___ rich, I would buy a big house.",["am","was","were","will be"],2],
+['anh',3,"He suggested ___ to the cinema.",["go","to go","going","went"],2],
+
+['su',1,"Chiến thắng Điện Biên Phủ diễn ra vào năm nào?",["1945","1954","1968","1975"],1],
+['su',1,"Vị vua đầu tiên của triều Nguyễn là:",["Quang Trung","Gia Long","Minh Mạng","Tự Đức"],1],
+['su',2,"Quốc khánh nước Việt Nam là ngày:",["30/4","2/9","19/5","7/5"],1],
+['su',2,"Chiến thắng Bạch Đằng năm 938 do ai lãnh đạo?",["Lê Hoàn","Ngô Quyền","Đinh Bộ Lĩnh","Trần Hưng Đạo"],1],
+['su',3,"Hiệp định Pa-ri về chấm dứt chiến tranh, lập lại hòa bình ở Việt Nam được kí năm:",["1954","1968","1973","1975"],2],
+['su',3,"Khởi nghĩa Hai Bà Trưng nổ ra vào năm:",["năm 40","năm 248","năm 542","năm 938"],0],
+
+['dia',1,"Thủ đô của Việt Nam là:",["Huế","Hà Nội","Đà Nẵng","TP. Hồ Chí Minh"],1],
+['dia',1,"Đại dương lớn nhất thế giới là:",["Đại Tây Dương","Ấn Độ Dương","Thái Bình Dương","Bắc Băng Dương"],2],
+['dia',2,"Đỉnh núi cao nhất Việt Nam là:",["Ngọc Linh","Phan Xi Păng","Bạch Mã","Langbiang"],1],
+['dia',2,"Quốc gia có diện tích lớn nhất thế giới là:",["Canada","Trung Quốc","Liên bang Nga","Hoa Kì"],2],
+['dia',3,"Vùng sản xuất lúa lớn nhất cả nước là:",["Đồng bằng sông Hồng","Đồng bằng sông Cửu Long","Duyên hải Nam Trung Bộ","Tây Nguyên"],1],
+['dia',3,"Đường xích đạo chia Trái Đất thành:",["Đông và Tây bán cầu","Bắc và Nam bán cầu","Nội chí tuyến và ngoại chí tuyến","Lục địa và đại dương"],1],
+
+['tin',1,"CPU là viết tắt của:",["Central Processing Unit","Computer Personal Unit","Central Program Utility","Control Power Unit"],0],
+['tin',1,"Thiết bị nào sau đây là thiết bị vào (input)?",["Màn hình","Máy in","Bàn phím","Loa"],2],
+['tin',2,"1 byte bằng bao nhiêu bit?",["4","8","16","1024"],1],
+['tin',2,"Ngôn ngữ đánh dấu dùng để tạo trang web là:",["Python","HTML","SQL","C++"],1],
+['tin',3,"Số nhị phân 1010 bằng số thập phân nào?",["8","10","12","14"],1],
+['tin',3,"Độ phức tạp thời gian của tìm kiếm nhị phân trên mảng đã sắp xếp là:",["O(n)","O(log n)","O(n²)","O(1)"],1],
+
+['kt',1,"Pháp luật do cơ quan nào ban hành và đảm bảo thực hiện?",["Cá nhân","Nhà nước","Doanh nghiệp","Tổ chức tôn giáo"],1],
+['kt',1,"Đơn vị tiền tệ chính thức của Việt Nam là:",["Đô la","Đồng","Nhân dân tệ","Yên"],1],
+['kt',2,"Thuế GTGT là viết tắt của:",["Thuế giá trị gia tăng","Thuế giá trị gốc tài sản","Thuế hàng hóa gia tăng","Thuế giao thông"],0],
+['kt',2,"Khi cầu tăng mà cung không đổi thì giá cả thường:",["tăng","giảm","không đổi","bằng 0"],0],
+['kt',3,"Lạm phát là hiện tượng:",["mức giá chung của nền kinh tế tăng lên liên tục trong một thời gian","giá một mặt hàng giảm mạnh","đồng tiền tăng giá trị so với hàng hóa","sản xuất tăng mạnh hơn tiêu dùng"],0],
+['kt',3,"Hiến pháp là:",["văn bản do UBND ban hành","đạo luật cơ bản có hiệu lực pháp lí cao nhất","nghị định của Chính phủ","quy chế của nhà trường"],1]
+];
+const used=new Set();
+
+function mathQ(l){
+  let q,c;
+  if(l===1){
+    const t=rnd(0,2);
+    if(t===0){const a=rnd(6,45),b=rnd(3,38);q=`${a} + ${b} = ?`;c=a+b}
+    else if(t===1){const a=rnd(30,90),b=rnd(5,29);q=`${a} − ${b} = ?`;c=a-b}
+    else{const a=rnd(3,12),b=rnd(3,12);q=`${a} × ${b} = ?`;c=a*b}
+  }else if(l===2){
+    const t=rnd(0,2);
+    if(t===0){const a=rnd(2,9),x=rnd(2,15),b=rnd(1,20);q=`Giải phương trình ${a}x + ${b} = ${a*x+b}. Tìm x.`;c=x}
+    else if(t===1){const n=rnd(2,20)*20,p=pick([10,15,20,25,30,40,50]);q=`${p}% của ${n} là bao nhiêu?`;c=n*p/100}
+    else{const a=rnd(2,9);q=`${a}² + ${a}³ = ?`;c=a*a+a*a*a}
+  }else{
+    const t=rnd(0,2);
+    if(t===0){const a=rnd(2,6),b=rnd(1,9),x=rnd(1,5);q=`Cho f(x) = ${a}x² + ${b}x. Giá trị f′(${x}) bằng bao nhiêu?`;c=2*a*x+b}
+    else if(t===1){const k=rnd(3,8),m=rnd(2,4);q=`Tính log₂(${2**k}) + log₃(${3**m}).`;c=k+m}
+    else{const x1=rnd(1,6),x2=rnd(1,6);q=`Phương trình x² − ${x1+x2}x + ${x1*x2} = 0 có hai nghiệm x₁, x₂. Tính x₁² + x₂².`;c=x1*x1+x2*x2}
+  }
+  const set=new Set([c]);
+  while(set.size<4){const d=c+pick([-1,1])*rnd(1,Math.max(4,Math.ceil(Math.abs(c)*.3)));if(d>=0||c<0)set.add(d)}
+  const opts=shuffle([...set]);
+  return {q,opts:opts.map(String),ans:opts.indexOf(c)};
+}
+
+/* ============ Vẽ UI ============ */
+function spName(id){return SUBJECTS.find(s=>s.id===id)}
+function pct(x){const v=x*100;return (v<0.1?v.toFixed(3):v<1?v.toFixed(2):v<10?v.toFixed(1):v.toFixed(0)).replace('.',',')+'%'}
+function dist(luck){
+  const mu=2+0.38*luck, sg=1.8+0.04*luck, w=[];let t=0;
+  for(let i=0;i<=40;i++){const s=i/4,v=Math.exp(-0.5*((s-mu)/sg)**2)+1e-9;w.push(v);t+=v}
+  return w.map(v=>v/t);
+}
+function probGE(x){const p=dist(S.luck);let t=0;p.forEach((v,i)=>{if(i/4>=x)t+=v});return t}
+function drawScore(){const p=dist(S.luck);const r=Math.random();let a=0;for(let i=0;i<p.length;i++){a+=p[i];if(r<=a)return i/4}return 10}
+function gradeOf(s){return s>=10?'🏆 TUYỆT ĐỐI!':s>=9?'🌟 Xuất sắc':s>=8?'😎 Giỏi':s>=6.5?'🙂 Khá':s>=5?'😐 Trung bình':s>=3?'😰 Yếu':'💀 Thảm họa'}
+function scCls(s){return s>=8?'s-hi':s>=5?'s-md':'s-lo'}
+
+function update(){
+  $('coins').textContent=S.coins;$('spins').textContent=S.spins;$('luck').textContent=S.luck+'/'+MAX_LUCK;
+  $('crackMeter').innerHTML=Array.from({length:MAX_CRACKS},(_,i)=>`<span class="${i<S.cracks.length?'on':''}"></span>`).join('');
+  [['5',5],['8',8],['9',9]].forEach(([k,x])=>{const p=probGE(x);$('o'+k+'t').textContent=pct(p);$('o'+k).style.width=Math.max(p*100,.4)+'%'});
+  $('rollBtn').disabled=busy||over();
+  $('rollBtn').textContent=S.spins>0?`QUAY! (${S.spins} lượt)`:'HẾT LƯỢT 😢';
+  $('subjGrid').innerHTML=[{id:'rand',name:'Ngẫu nhiên',icon:'🎲'},...SUBJECTS].map(s=>{
+    const b=S.scores[s.id];
+    return `<button class="subj ${rollSub===s.id?'sel':''}" data-s="${s.id}"><span class="ic">${s.icon}</span>${s.name}${b?`<span class="bst">★${fmt(b.best)}</span>`:''}</button>`}).join('');
+  $('buy1').disabled=S.coins<SPIN_COST;$('buy5').disabled=S.coins<PACK_COST;
+  const lc=luckCost(S.luck);
+  if(S.luck>=MAX_LUCK){$('buyLuck').textContent='TỐI ĐA';$('buyLuck').disabled=true;$('luckInfo').textContent='Bạn đã đạt may mắn tối đa'}
+  else{$('buyLuck').textContent=lc+' 🪙';$('buyLuck').disabled=S.coins<lc;$('luckInfo').textContent=`Cấp ${S.luck} → ${S.luck+1}: dồn xác suất về điểm cao hơn`}
+  $('buyTape').disabled=S.coins<TAPE_COST||S.cracks.length===0;
+  $('bookBody').innerHTML=SUBJECTS.map(s=>{const b=S.scores[s.id];return `<tr><td>${s.icon} ${s.name}</td><td class="${b?scCls(b.last):''}">${b?fmt(b.last):'–'}</td><td class="${b?scCls(b.best):''}">${b?fmt(b.best):'–'}</td><td>${b?b.n:0}</td></tr>`}).join('');
+  const g=gpa();$('gpa').textContent=g===null?'–':fmt(g.toFixed(2));$('solved').textContent=S.solved;
+  save();
+}
+function gpa(){const a=Object.values(S.scores);if(!a.length)return null;return a.reduce((t,b)=>t+b.last,0)/a.length}
+
+let toastT;
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2200)}
+function flyText(txt){const r=$('coinPill').getBoundingClientRect(),s=document.createElement('div');s.className='fly';s.textContent=txt;s.style.left=(r.left+20)+'px';s.style.top=(r.bottom+4)+'px';document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}
+
+/* ============ Làm bài ============ */
+function newQuestion(){
+  const sel=$('qSub').value,subId=sel==='rand'?pick(SUBJECTS).id:sel;let q;
+  if(subId==='toan')q=mathQ(qLevel);
+  else{
+    const get=()=>QB.map((x,i)=>i).filter(i=>QB[i][0]===subId&&QB[i][1]===qLevel&&!used.has(i));
+    let idx=get();
+    if(!idx.length){QB.forEach((x,i)=>{if(x[0]===subId&&x[1]===qLevel)used.delete(i)});idx=get()}
+    const i=pick(idx);used.add(i);
+    const [, ,t,o,a]=QB[i],opts=shuffle(o.map((txt,k)=>({txt,ok:k===a})));
+    q={q:t,opts:opts.map(x=>x.txt),ans:opts.findIndex(x=>x.ok)};
+  }
+  cur={...q,sub:subId,lvl:qLevel,done:false};
+  const sp=spName(subId);
+  $('qBox').innerHTML=`<span class="qTag">${sp.icon} ${sp.name} · ${['','Dễ','Trung bình','Khó'][qLevel]} · +${REWARD[qLevel]} 🪙</span>
+    <div class="qText">${q.q}</div>
+    ${q.opts.map((o,i)=>`<button class="opt" data-i="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join('')}
+    <div id="qRes"></div>`;
+}
+function answer(i){
+  if(!cur||cur.done)return;cur.done=true;
+  document.querySelectorAll('.opt').forEach((b,k)=>{b.disabled=true;if(k===cur.ans)b.classList.add('ok');else if(k===i)b.classList.add('no')});
+  const res=$('qRes');
+  if(i===cur.ans){
+    const g=REWARD[cur.lvl];S.coins+=g;S.solved++;sfx.coin();flyText('+'+g+' 🪙');
+    res.innerHTML=`<div class="res good">✅ Chính xác! +${g} xu</div>`;
+  }else{sfx.bad();res.innerHTML=`<div class="res bad">❌ Sai rồi, đáp án đúng đã được tô xanh.</div>`}
+  res.innerHTML+=`<button class="primary" style="margin-top:10px" id="qNext">Câu tiếp theo →</button>`;
+  update();
+}
+
+/* ============ Mẹ ============ */
+function momSVG(m){
+  const brows=m==='angry'?'<path d="M70 90 L100 104" stroke="#2a1a14" stroke-width="6" stroke-linecap="round"/><path d="M150 90 L120 104" stroke="#2a1a14" stroke-width="6" stroke-linecap="round"/>'
+    :m==='stern'?'<path d="M72 98 L99 96" stroke="#2a1a14" stroke-width="5" stroke-linecap="round"/><path d="M148 98 L121 96" stroke="#2a1a14" stroke-width="5" stroke-linecap="round"/>'
+    :'<path d="M72 94 Q86 84 100 94" stroke="#2a1a14" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M148 94 Q134 84 120 94" stroke="#2a1a14" stroke-width="4.5" fill="none" stroke-linecap="round"/>';
+  const eyes=m==='happy'?'<path d="M76 114 Q88 102 100 114" stroke="#2a1a14" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M120 114 Q132 102 144 114" stroke="#2a1a14" stroke-width="4.5" fill="none" stroke-linecap="round"/>'
+    :'<ellipse cx="88" cy="112" rx="10" ry="9" fill="#fff"/><ellipse cx="132" cy="112" rx="10" ry="9" fill="#fff"/><circle cx="90" cy="113" r="5" fill="#2a1a14"/><circle cx="130" cy="113" r="5" fill="#2a1a14"/>';
+  const mouth=m==='angry'?'<path d="M88 146 Q110 128 132 146 Q110 162 88 146Z" fill="#7f1d1d"/><path d="M96 140 H124" stroke="#fff" stroke-width="4"/>'
+    :m==='stern'?'<path d="M94 146 Q110 142 126 146" stroke="#7f1d1d" stroke-width="5" fill="none" stroke-linecap="round"/>'
+    :'<path d="M88 138 Q110 166 132 138 Z" fill="#7f1d1d"/>';
+  const extra=m==='angry'?'<text x="150" y="48" font-size="34">💢</text><circle cx="188" cy="214" r="24" fill="#f8d3ae" stroke="#d9a877" stroke-width="3"/><path d="M168 210 h40 M170 220 h36" stroke="#d9a877" stroke-width="3"/>'
+    :m==='stern'?'<circle cx="36" cy="236" r="16" fill="#f8d3ae"/><circle cx="184" cy="236" r="16" fill="#f8d3ae"/>'
+    :'<text x="150" y="48" font-size="32">✨</text><circle cx="36" cy="236" r="16" fill="#f8d3ae"/><circle cx="184" cy="236" r="16" fill="#f8d3ae"/>';
+  return `<svg viewBox="0 0 220 300" xmlns="http://www.w3.org/2000/svg">
+  <path d="M30 300 Q30 188 110 182 Q190 188 190 300Z" fill="#f472b6"/>
+  <circle cx="70" cy="240" r="7" fill="#fbcfe8"/><circle cx="110" cy="262" r="7" fill="#fbcfe8"/><circle cx="150" cy="238" r="7" fill="#fbcfe8"/><circle cx="90" cy="285" r="6" fill="#fbcfe8"/><circle cx="135" cy="288" r="6" fill="#fbcfe8"/>
+  <rect x="94" y="156" width="32" height="38" rx="10" fill="#f1c39a"/>
+  <ellipse cx="110" cy="100" rx="64" ry="72" fill="#2a1a14"/><circle cx="110" cy="26" r="27" fill="#2a1a14"/>
+  <ellipse cx="110" cy="108" rx="50" ry="58" fill="#f8d3ae"/>
+  <path d="M56 96 Q66 44 110 46 Q154 44 164 96 Q142 66 110 70 Q78 66 56 96Z" fill="#2a1a14"/>
+  <circle cx="74" cy="132" r="9" fill="#fb7185" opacity=".45"/><circle cx="146" cy="132" r="9" fill="#fb7185" opacity=".45"/>
+  ${eyes}${brows}${mouth}${extra}</svg>`;
+}
+function momShow(mood,text){$('momSvg').innerHTML=momSVG(mood);$('momBubble').textContent=text;$('mom').classList.add('show')}
+function momHide(){$('mom').classList.remove('show')}
+async function momSay(mood,text,ms){momShow(mood,text);await sleep(ms);momHide();await sleep(420)}
+
+/* ============ Vết nứt màn hình ============ */
+const cv=$('cracks'),cx=cv.getContext('2d');
+let W=innerWidth,H=innerHeight;
+const geoMap=new WeakMap(),progMap=new WeakMap();
+function resize(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cv.style.width=W+'px';cv.style.height=H+'px';cx.setTransform(d,0,0,d,0,0);S.cracks.forEach(c=>geoMap.delete(c));drawCracks();sizeLotto()}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function buildCrack(c){
+  const r=mulberry(c.seed),ox=c.x*W,oy=c.y*H,base=Math.max(W,H),n=7+Math.floor(r()*5),lines=[],rays=[];
+  for(let i=0;i<n;i++){
+    let a=i/n*Math.PI*2+(r()-.5)*.5,L=base*(.12+r()*.36),x=ox,y=oy,d=0;const pts=[{x,y,d:0}];
+    while(d<L){
+      const st=14+r()*26;a+=(r()-.5)*.5;x+=Math.cos(a)*st;y+=Math.sin(a)*st;d+=st;pts.push({x,y,d});
+      if(r()<.2&&d>40){
+        let ba=a+(r()<.5?-1:1)*(.5+r()*.7),bx=x,by=y,bd=d,bs=0;const bl=L*(.1+r()*.2),bp=[{x:bx,y:by,d:bd}];
+        while(bs<bl){const s2=10+r()*18;ba+=(r()-.5)*.6;bx+=Math.cos(ba)*s2;by+=Math.sin(ba)*s2;bs+=s2;bd+=s2;bp.push({x:bx,y:by,d:bd})}
+        lines.push({pts:bp,w:.6});
+      }
+    }
+    lines.push({pts,w:1});rays.push(pts);
+  }
+  [26+r()*10,68+r()*20,118+r()*30].forEach(rad=>{
+    for(let i=0;i<n;i++){
+      if(r()<.2)continue;
+      const A=rays[i],B=rays[(i+1)%n],pa=A.find(p=>p.d>=rad),pb=B.find(p=>p.d>=rad);
+      if(pa&&pb)lines.push({pts:[{x:pa.x,y:pa.y,d:rad},{x:pb.x,y:pb.y,d:rad}],w:.55});
+    }
+  });
+  const star=[];const sn=9+Math.floor(r()*4);
+  for(let i=0;i<sn;i++){const a=i/sn*Math.PI*2,rr=i%2?7+r()*6:14+r()*14;star.push({x:ox+Math.cos(a)*rr,y:oy+Math.sin(a)*rr})}
+  return {lines,star,ox,oy};
+}
+function drawCrack(c,p){
+  let g=geoMap.get(c);if(!g){g=buildCrack(c);geoMap.set(c,g)}
+  const reveal=p*Math.max(W,H)*.6;
+  const gr=cx.createRadialGradient(g.ox,g.oy,0,g.ox,g.oy,Math.max(W,H)*.2*p+1);
+  gr.addColorStop(0,'rgba(255,255,255,.22)');gr.addColorStop(1,'rgba(255,255,255,0)');
+  cx.fillStyle=gr;cx.fillRect(0,0,W,H);
+  cx.lineCap='round';cx.lineJoin='round';
+  const path=l=>{cx.beginPath();cx.moveTo(l.pts[0].x,l.pts[0].y);for(let i=1;i<l.pts.length;i++){if(l.pts[i].d>reveal)break;cx.lineTo(l.pts[i].x,l.pts[i].y)}};
+  for(const l of g.lines){path(l);cx.strokeStyle='rgba(0,0,0,.55)';cx.lineWidth=3*l.w;cx.save();cx.translate(1.2,1.2);cx.stroke();cx.restore()}
+  for(const l of g.lines){path(l);cx.strokeStyle='rgba(255,255,255,.92)';cx.lineWidth=1.4*l.w;cx.stroke();path(l);cx.strokeStyle='rgba(150,215,255,.55)';cx.lineWidth=.6*l.w;cx.save();cx.translate(-.6,-.6);cx.stroke();cx.restore()}
+  cx.beginPath();g.star.forEach((s,i)=>i?cx.lineTo(s.x,s.y):cx.moveTo(s.x,s.y));cx.closePath();
+  cx.fillStyle='rgba(0,0,0,.5)';cx.fill();cx.strokeStyle='rgba(255,255,255,.9)';cx.lineWidth=1.5;cx.stroke();
+}
+function drawCracks(){cx.clearRect(0,0,W,H);S.cracks.forEach(c=>drawCrack(c,progMap.has(c)?progMap.get(c):1))}
+function animateCrack(c){const t0=performance.now();(function step(n){const p=Math.min(1,(n-t0)/550);progMap.set(c,p);drawCracks();if(p<1)requestAnimationFrame(step)})(t0)}
+function impactPoint(){
+  let best=null,bd=-1;
+  for(let i=0;i<8;i++){
+    const x=W*(.18+Math.random()*.64),y=H*(.18+Math.random()*.64);
+    const d=S.cracks.length?Math.min(...S.cracks.map(c=>Math.hypot(c.x*W-x,c.y*H-y))):1e9;
+    if(d>bd){bd=d;best={x,y}}
+  }
+  return best;
+}
+function shakeAll(){[$('app'),cv,$('lotto')].forEach(e=>{e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake')});setTimeout(()=>[$('app'),cv,$('lotto')].forEach(e=>e.classList.remove('shake')),650)}
+
+async function momPunch(score){
+  const lines=score<3?["ĐIỂM GÌ ĐÂY HẢ?!","Trời ơi là trời!! Mẹ không tin nổi!","Tối nay khỏi ăn cơm!!"]
+    :score<5?["Học hành kiểu gì vậy hả?!","Điểm này mà dám đưa mẹ xem à?!","Mẹ nói bao nhiêu lần rồi!"]
+    :["Còn chưa tới 8 mà đòi chơi game hả?!","Cố thêm chút nữa cho mẹ nhờ!","Điểm này chưa đủ để mẹ vui đâu!"];
+  momShow('angry',pick(lines));
+  await sleep(1000);
+  const pt=impactPoint(),mr=$('mom').getBoundingClientRect(),sx=mr.left+mr.width*.82,sy=mr.top+mr.height*.7;
+  const f=document.createElement('div');f.className='fist';f.textContent='👊';f.style.left=sx+'px';f.style.top=sy+'px';document.body.appendChild(f);
+  await f.animate([
+    {transform:'translate(-50%,-50%) scale(1) rotate(-25deg)'},
+    {transform:`translate(calc(-50% + ${pt.x-sx}px),calc(-50% + ${pt.y-sy}px)) scale(7) rotate(8deg)`}
+  ],{duration:300,easing:'cubic-bezier(.6,0,1,1)',fill:'forwards'}).finished;
+  const c={x:pt.x/W,y:pt.y/H,seed:(Math.random()*1e9)|0};
+  S.cracks.push(c);progMap.set(c,0);animateCrack(c);
+  sfx.crack();shakeAll();$('flash').classList.remove('on');void $('flash').offsetWidth;$('flash').classList.add('on');
+  f.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).finished.then(()=>f.remove());
+  update();
+  await sleep(1000);momHide();await sleep(450);
+}
+
+/* ============ Quay điểm ============ */
+async function doRoll(){
+  if(busy||over())return;
+  if(S.spins<=0){toast('Hết lượt quay rồi! Làm bài để kiếm xu 📝');return}
+  busy=true;S.spins--;update();
+  const sub=rollSub==='rand'?pick(SUBJECTS):spName(rollSub),board=$('board'),sc=$('score');
+  board.classList.remove('gold','bad');board.classList.add('spinning');
+  $('sbSub').textContent=`${sub.icon} ${sub.name}`;$('grade').innerHTML='&nbsp;';
+  for(let i=0;i<22;i++){sc.textContent=fmt(rnd(0,40)/4);sfx.tick();await sleep(40+i*i*.35)}
+  const final=drawScore();
+  sc.textContent=fmt(final);sc.classList.remove('pop');void sc.offsetWidth;sc.classList.add('pop');
+  board.classList.remove('spinning');$('grade').textContent=gradeOf(final);
+  S.rolls++;
+  const b=S.scores[sub.id]||{best:0,last:0,n:0};b.last=final;b.best=Math.max(b.best,final);b.n++;S.scores[sub.id]=b;
+  S.history.push({s:sub.id,v:final});if(S.history.length>40)S.history.shift();
+  update();
+  await sleep(500);
+  if(final>=10){board.classList.add('gold');sfx.win();await momSay('happy',"10 điểm luôn hả con?! Tối nay mẹ nấu món con thích!",2800)}
+  else if(final>=9){board.classList.add('gold');sfx.win();await momSay('stern',"Sai câu nào mà mất 1đ?",2600)}
+  else if(final>=8){board.classList.add('gold');sfx.win();toast('Khá lắm! Mẹ tạm hài lòng 😌')}
+  else{board.classList.add('bad');sfx.bad();await momPunch(final)}
+  busy=false;update();
+  if(over()){await sleep(700);startLottery()}
+}
+
+/* ============ Cửa hàng ============ */
+function spend(n){if(S.coins<n)return false;S.coins-=n;sfx.buy();return true}
+function buySpins(n,cost){if(spend(cost)){S.spins+=n;toast(`Đã mua ${n} lượt quay 🎟️`);update()}}
+function buyLuck(){const c=luckCost(S.luck);if(S.luck>=MAX_LUCK)return;if(spend(c)){S.luck++;toast(`🍀 May mắn lên cấp ${S.luck}!`);update()}}
+function buyTape(){if(!S.cracks.length)return;if(spend(TAPE_COST)){const c=S.cracks.pop();geoMap.delete(c);drawCracks();toast('Đã dán băng keo 🩹 Màn hình bớt nứt 1 vết');update()}}
+
+/* ============ Cảnh bán vé số ============ */
+const lc=$('lotCv'),lx=lc.getContext('2d');
+let LW=innerWidth,LH=innerHeight,lotRun=false,lotT=0,lotLast=0,bikes=[],nextBike=3;
+function sizeLotto(){const d=Math.min(2,devicePixelRatio||1);LW=innerWidth;LH=innerHeight;lc.width=LW*d;lc.height=LH*d;lx.setTransform(d,0,0,d,0,0)}
+function makeLayer(seed,minW,maxW,minH,maxH,n){
+  const r=mulberry(seed),a=[];let x=0;
+  for(let i=0;i<n;i++){const w=minW+r()*(maxW-minW);a.push({x,w,h:minH+r()*(maxH-minH),s:r()});x+=w+r()*14}
+  return {b:a,total:x};
+}
+const farL=makeLayer(11,50,110,90,230,26),midL=makeLayer(23,70,150,70,170,20);
+const stars=Array.from({length:60},(_,i)=>{const r=mulberry(i*7+3);return {x:r(),y:r()*.45,s:r()*1.6+.4,p:r()*6}});
+function drawLayer(L,speed,baseY,color,winColor){
+  const off=(lotT*speed)%L.total;
+  for(let rep=-1;rep<=Math.ceil(LW/L.total)+1;rep++){
+    for(const b of L.b){
+      const x=b.x+rep*L.total-off;if(x>LW||x+b.w<0)continue;
+      lx.fillStyle=color;lx.fillRect(x,baseY-b.h,b.w,b.h);
+      lx.fillStyle=winColor;
+      for(let wy=baseY-b.h+12;wy<baseY-14;wy+=20)for(let wx=x+8;wx<x+b.w-12;wx+=16){
+        if(((wx*7+wy*13+Math.floor(b.s*100))%5)<3)lx.fillRect(wx,wy,7,10);
+      }
+    }
+  }
+}
+function bubble(x,y,text){
+  lx.font='700 16px Nunito, sans-serif';const w=lx.measureText(text).width+28,h=34,l=x-w/2,t=y-h-12,r=10;
+  lx.fillStyle='#fff';lx.beginPath();
+  lx.moveTo(l+r,t);lx.lineTo(l+w-r,t);lx.quadraticCurveTo(l+w,t,l+w,t+r);lx.lineTo(l+w,t+h-r);lx.quadraticCurveTo(l+w,t+h,l+w-r,t+h);
+  lx.lineTo(x+8,t+h);lx.lineTo(x,t+h+12);lx.lineTo(x-8,t+h);
+  lx.lineTo(l+r,t+h);lx.quadraticCurveTo(l,t+h,l,t+h-r);lx.lineTo(l,t+r);lx.quadraticCurveTo(l,t,l+r,t);lx.closePath();lx.fill();
+  lx.fillStyle='#222';lx.textAlign='center';lx.fillText(text,x,t+22);lx.textAlign='left';
+}
+const PHRASES=["Vé số đây! Vé số đây!","Cô chú ơi, mua giùm con tờ vé số…","Trúng độc đắc là hết khổ nè!","Điểm 10 không có, vé số 10 tỷ có nè!","Mẹ ơi, con xin lỗi…","Hôm nay xổ rồi, lấy số đẹp nè!"];
+function drawPerson(x,gy,k){
+  const ph=lotT*7,bob=Math.abs(Math.sin(ph))*3;
+  lx.save();lx.translate(x,gy);lx.scale(k,k);lx.lineCap='round';
+  lx.fillStyle='#0004';lx.beginPath();lx.ellipse(0,2,30,7,0,0,7);lx.fill();
+  // chân
+  [1,-1].forEach(sg=>{
+    const a=Math.sin(ph)*.6*sg,fx=Math.sin(a)*34,fy=-60+Math.cos(a)*58;
+    lx.strokeStyle='#1f2937';lx.lineWidth=10;lx.beginPath();lx.moveTo(0,-60-bob);lx.lineTo(fx,fy);lx.stroke();
+    lx.fillStyle='#f97316';lx.beginPath();lx.ellipse(fx+4,fy+2,12,5,0,0,7);lx.fill();
+  });
+  // tay sau
+  lx.strokeStyle='#f1c27d';lx.lineWidth=8;lx.beginPath();lx.moveTo(-8,-112-bob);lx.lineTo(-14+Math.sin(ph+Math.PI)*14,-80-bob);lx.stroke();
+  // thân
+  lx.fillStyle='#e11d48';lx.beginPath();lx.roundRect?lx.roundRect(-17,-120-bob,34,64,10):lx.rect(-17,-120-bob,34,64);lx.fill();
+  // tay trước + xấp vé số
+  const hx=40,hy=-118-bob;
+  lx.strokeStyle='#f1c27d';lx.lineWidth=8;lx.beginPath();lx.moveTo(8,-112-bob);lx.lineTo(hx,hy);lx.stroke();
+  lx.fillStyle='#f1c27d';lx.beginPath();lx.arc(hx,hy,6,0,7);lx.fill();
+  const cols=['#fde68a','#fca5a5','#a7f3d0','#bfdbfe','#fbcfe8','#fed7aa'];
+  for(let i=0;i<6;i++){
+    lx.save();lx.translate(hx,hy);lx.rotate((i-2.5)*.14+Math.sin(lotT*5+i)*.06);
+    lx.fillStyle=cols[i];lx.fillRect(-6,0,12,54);lx.fillStyle='#0003';lx.fillRect(-4,6,8,3);lx.fillRect(-4,14,8,2);lx.fillRect(-4,20,8,2);
+    lx.fillStyle='#dc2626';lx.fillRect(-6,46,12,8);lx.restore();
+  }
+  // đầu
+  lx.fillStyle='#f1c27d';lx.beginPath();lx.arc(0,-138-bob,17,0,7);lx.fill();
+  lx.fillStyle='#222';lx.beginPath();lx.arc(6,-140-bob,2,0,7);lx.arc(-4,-140-bob,2,0,7);lx.fill();
+  lx.strokeStyle='#7f1d1d';lx.lineWidth=2;lx.beginPath();lx.arc(1,-130-bob,5,.1*Math.PI,.9*Math.PI);lx.stroke();
+  lx.strokeStyle='#dc2626';lx.lineWidth=2;lx.beginPath();lx.moveTo(-24,-146-bob);lx.lineTo(-10,-122-bob);lx.moveTo(24,-146-bob);lx.lineTo(10,-122-bob);lx.stroke();
+  // nón lá
+  lx.fillStyle='#fde68a';lx.strokeStyle='#caa24b';lx.lineWidth=2;lx.beginPath();lx.moveTo(0,-192-bob);lx.lineTo(-42,-142-bob);lx.quadraticCurveTo(0,-132-bob,42,-142-bob);lx.closePath();lx.fill();lx.stroke();
+  lx.strokeStyle='#caa24b55';lx.lineWidth=1;for(let i=-3;i<=3;i++){lx.beginPath();lx.moveTo(0,-192-bob);lx.lineTo(i*12,-138-bob);lx.stroke()}
+  lx.restore();
+}
+function drawBike(b){
+  lx.save();lx.translate(b.x,b.y);lx.lineCap='round';
+  const wr=17;
+  [-28,28].forEach(wx=>{
+    lx.strokeStyle='#111';lx.lineWidth=5;lx.beginPath();lx.arc(wx,0,wr,0,7);lx.stroke();
+    lx.strokeStyle='#888';lx.lineWidth=1.5;
+    for(let i=0;i<4;i++){const a=b.rot+i*Math.PI/4;lx.beginPath();lx.moveTo(wx-Math.cos(a)*wr,-Math.sin(a)*wr);lx.lineTo(wx+Math.cos(a)*wr,Math.sin(a)*wr);lx.stroke()}
+  });
+  lx.fillStyle=b.col;lx.beginPath();lx.moveTo(-30,-8);lx.lineTo(24,-8);lx.lineTo(20,-26);lx.lineTo(-10,-26);lx.closePath();lx.fill();
+  lx.fillStyle='#222';lx.fillRect(-12,-30,30,6);
+  lx.strokeStyle='#222';lx.lineWidth=4;lx.beginPath();lx.moveTo(-30,-8);lx.lineTo(-34,-38);lx.lineTo(-44,-38);lx.stroke();
+  lx.fillStyle='#fde047';lx.beginPath();lx.arc(-44,-20,5,0,7);lx.fill();
+  lx.fillStyle=b.cloth;lx.fillRect(-4,-62,18,34);
+  lx.fillStyle='#f1c27d';lx.beginPath();lx.arc(5,-72,10,0,7);lx.fill();
+  lx.fillStyle=b.col;lx.beginPath();lx.arc(5,-75,11,Math.PI,0);lx.fill();
+  lx.restore();
+}
+function drawLotto(dt){
+  const hor=LH*.62,walkY=LH*.73,roadTop=LH*.77;
+  const sky=lx.createLinearGradient(0,0,0,hor);sky.addColorStop(0,'#150a40');sky.addColorStop(.55,'#6b21a8');sky.addColorStop(1,'#fb7a4a');
+  lx.fillStyle=sky;lx.fillRect(0,0,LW,LH);
+  stars.forEach(s=>{lx.globalAlpha=.4+.6*Math.abs(Math.sin(lotT*1.5+s.p));lx.fillStyle='#fff';lx.fillRect(s.x*LW,s.y*LH,s.s,s.s)});lx.globalAlpha=1;
+  lx.fillStyle='#fff8d6';lx.beginPath();lx.arc(LW*.8,LH*.17,Math.min(40,LW*.06),0,7);lx.fill();
+  drawLayer(farL,14,hor,'#2a1366','#ffd36a66');
+  drawLayer(midL,42,hor+6,'#1b0d4a','#ffd36acc');
+  lx.fillStyle='#2e2748';lx.fillRect(0,hor,LW,roadTop-hor);
+  lx.fillStyle='#3b3560';lx.fillRect(0,walkY+8,LW,6);
+  lx.fillStyle='#1b1830';lx.fillRect(0,roadTop,LW,LH-roadTop);
+  // vạch đường
+  lx.fillStyle='#e5e5e5aa';const per=120,offx=(lotT*180)%per;
+  for(let x=-per;x<LW+per;x+=per)lx.fillRect(x-offx,LH*.9,60,5);
+  // cột đèn
+  const lper=460,lo=(lotT*110)%lper;
+  for(let x=-lper;x<LW+lper;x+=lper){
+    const px=x-lo+lper*.6;
+    const g=lx.createRadialGradient(px,hor-70,2,px,hor-70,130);g.addColorStop(0,'rgba(255,220,130,.55)');g.addColorStop(1,'rgba(255,220,130,0)');
+    lx.fillStyle=g;lx.fillRect(px-140,hor-210,280,280);
+    lx.fillStyle='#111';lx.fillRect(px-3,hor-150,6,150);lx.fillRect(px-3,hor-152,26,5);
+    lx.fillStyle='#ffe38a';lx.beginPath();lx.arc(px+20,hor-146,6,0,7);lx.fill();
+  }
+  // xe máy
+  nextBike-=dt;if(nextBike<=0){bikes.push({x:LW+90,y:LH*.86,v:240+Math.random()*120,rot:0,col:pick(['#ef4444','#3b82f6','#10b981','#f59e0b']),cloth:pick(['#0ea5e9','#a855f7','#84cc16'])});nextBike=5+Math.random()*6}
+  bikes.forEach(b=>{b.x-=b.v*dt;b.rot+=dt*14;drawBike(b)});bikes=bikes.filter(b=>b.x>-120);
+  const k=Math.max(.8,Math.min(1.5,LH/640));
+  drawPerson(Math.max(120,LW*.3),walkY,k);
+  bubble(Math.max(120,LW*.3)+20*k,walkY-205*k,PHRASES[Math.floor(lotT/2.6)%PHRASES.length]);
+}
+function lotLoop(now){if(!lotRun)return;const dt=Math.min(.05,(now-lotLast)/1000);lotLast=now;lotT+=dt;drawLotto(dt);requestAnimationFrame(lotLoop)}
+function startLottery(){
+  if(lotRun)return;
+  $('app').classList.add('hide');$('lotto').classList.add('on');sizeLotto();
+  const g=gpa();$('lGpa').textContent=g===null?'–':fmt(g.toFixed(2));$('lRolls').textContent=S.rolls;$('lTix').textContent=S.tickets;
+  lotRun=true;lotLast=performance.now();requestAnimationFrame(lotLoop);
+}
+function resetAll(){
+  lotRun=false;S=def();S.cracks=[];save();drawCracks();
+  $('lotto').classList.remove('on');$('app').classList.remove('hide');
+  $('score').textContent='?';$('grade').innerHTML='&nbsp;';$('sbSub').textContent='Chọn môn rồi bấm QUAY';$('board').classList.remove('gold','bad');
+  $('qBox').innerHTML='<div class="hint">Trả lời đúng để nhận xu. Cấp độ càng cao, xu càng nhiều.</div>';cur=null;busy=false;update();
+}
+
+/* ============ Sự kiện ============ */
+$('rollBtn').onclick=doRoll;
+$('subjGrid').onclick=e=>{const b=e.target.closest('.subj');if(!b)return;rollSub=b.dataset.s;update()};
+$('qSub').innerHTML='<option value="rand">🎲 Ngẫu nhiên mọi môn</option>'+SUBJECTS.map(s=>`<option value="${s.id}">${s.icon} ${s.name}</option>`).join('');
+$('lvlRow').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;qLevel=+b.dataset.l;document.querySelectorAll('.lvl').forEach(x=>x.classList.toggle('on',x===b))};
+$('qGo').onclick=()=>{ac();newQuestion()};
+$('qBox').onclick=e=>{const o=e.target.closest('.opt');if(o){answer(+o.dataset.i);return}if(e.target.id==='qNext')newQuestion()};
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('on',p.id===t.dataset.p));
+});
+$('buy1').onclick=()=>buySpins(1,SPIN_COST);
+$('buy5').onclick=()=>buySpins(5,PACK_COST);
+$('buyLuck').onclick=buyLuck;
+$('buyTape').onclick=buyTape;
+$('muteBtn').onclick=()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';try{localStorage.setItem('gacha-mute',muted?'1':'0')}catch(e){}};
+$('muteBtn').textContent=muted?'🔇':'🔊';
+$('sellBtn').onclick=()=>{
+  if(Math.random()<.45){S.tickets++;sfx.coin();toast('Bán được 1 tờ! 🎟️');}
+  else toast(pick(['Khách lắc đầu…','Khách bảo "để lần sau nha con"','Chú ấy không mua 😢']));
+  $('lTix').textContent=S.tickets;save();
+};
+$('lotReset').onclick=resetAll;
+$('resetAll').onclick=()=>{if(confirm('Chơi lại từ đầu? Toàn bộ tiến trình sẽ bị xóa.'))resetAll()};
+addEventListener('resize',resize);
+
+/* nền trang trí */
+(function(){const em=['📚','✏️','🧮','🔬','📐','🎒','🧪','💯','📝'],bg=$('bg');
+  for(let i=0;i<16;i++){const s=document.createElement('span');s.textContent=pick(em);s.style.left=Math.random()*100+'%';s.style.fontSize=(22+Math.random()*34)+'px';s.style.animationDuration=(22+Math.random()*28)+'s';s.style.animationDelay=(-Math.random()*40)+'s';bg.appendChild(s)}})();
+
+resize();update();
+if(over())startLottery();
+</script>
+</body>
+</html>
